@@ -162,25 +162,30 @@ def CustomerRegistDone(request):
 @employee_auth_required
 @require_POST
 def CustomerDelete(request):
-    target_id = request.POST.get("target_id")
-    if target_id:
-        # 論理削除
-        customer = Customer.objects.get(pk=target_id)
-        customer.customer_name = None
-        customer.customer_telno = None
-        customer.customer_address = None
-        customer.discount_rate = None
-        customer.customer_postalcode = None
-        customer.delete_flag = True
-        customer.save()
-        # 削除しましたページをワンタイムにする
-        request.session['customerDeleteToken'] = True
-        return redirect('psys:CustomerDeleteResult')
+    try:
+        target_id = request.POST.get("target_id")
+        if target_id:
+            # 論理削除
+            customer = Customer.objects.get(pk=target_id)
+            customer.customer_name = None
+            customer.customer_telno = None
+            customer.customer_address = None
+            customer.discount_rate = None
+            customer.customer_postalcode = None
+            customer.delete_flag = True
+            customer.save()
+            # 削除しましたページをワンタイムにする
+            request.session['customerDeleteToken'] = True
+            return redirect('psys:CustomerDeleteResult')
+    except ObjectDoesNotExist:
+        return HttpResponse("存在しない得意先です")
+
 
 @employee_auth_required
 def CustomerDeleteResult(request):
+    # セッションにcustomerDeleteTokenがあれば削除、なければリダイレクト
     if not request.session.pop("customerDeleteToken", False):
-        return redirect("psys:customer_management_menu")
+        return redirect("psys:CustomerSearch")
     return render(request,"psys/CustomerDeleteResult.html")
 
 @employee_auth_required
