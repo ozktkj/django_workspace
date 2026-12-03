@@ -34,6 +34,16 @@
         <td>{{customer.customer_address}}</td>
     </tr>
 </table>
+<form action="{% url 'psys:CustomerDelete' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="target_id" value="{{customer.customer_code}}">
+    <button type="submit" class="btn btn-danger">削除</button>
+</form>
+<form action="{% url 'psys:CustomerUpdate' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="target_id" value="{{customer.customer_code}}">
+    <button type="submit" class="btn btn-info">更新</button>
+</form>
 {% elif error_message %}
     <p class="text-warning">{{error_message}}</p>
 {% else %}

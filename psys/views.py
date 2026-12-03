@@ -1,7 +1,9 @@
+from django.core.exceptions import ObjectDoesNotExist
 from django.db import IntegrityError, transaction
+from django.http import HttpResponse
 from django.shortcuts import render,redirect
 from django.urls import reverse
-from django.core.exceptions import ObjectDoesNotExist
+from django.views.decorators.http import require_POST
 from functools import wraps
 from .forms import CustomerSearchForm,LoginForm,CustomerRegistForm
 from .models import Customer,Employee,CustomerNumbering
@@ -98,7 +100,7 @@ def CustomerSearch(request):
         if code:
             form = CustomerSearchForm(initial={'customer_code':code})
             try:
-                customer = Customer.objects.get(customer_code=code)
+                customer = Customer.objects.get(customer_code=code,delete_flag=False)
             except ObjectDoesNotExist:
                 error_message = "該当する顧客は登録されていません"
 
@@ -155,3 +157,36 @@ def CustomerRegist(request):
 @employee_auth_required
 def CustomerRegistDone(request):
     return render(request,'psys/CustomerRegistDone.html')
+
+# 削除処理(確認画面は無し)
+@employee_auth_required
+@require_POST
+def CustomerDelete(request):
+    target_id = request.POST.get("target_id")
+    if target_id:
+        # 論理削除
+        customer = Customer.objects.get(pk=target_id)
+        customer.customer_name = None
+        customer.customer_telno = None
+        customer.customer_address = None
+        customer.discount_rate = None
+        customer.customer_postalcode = None
+        customer.delete_flag = True
+        customer.save()
+        # 削除しましたページをワンタイムにする
+        request.session['customerDeleteToken'] = True
+        return redirect('psys:CustomerDeleteResult')
+
+@employee_auth_required
+def CustomerDeleteResult(request):
+    if not request.session.pop("customerDeleteToken", False):
+        return redirect("psys:customer_management_menu")
+    return render(request,"psys/CustomerDeleteResult.html")
+
+@employee_auth_required
+def CustomerUpdate(request):
+    pass
+
+@employee_auth_required
+def CustomerUpdateResult(request):
+    pass
