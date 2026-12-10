@@ -1,7 +1,7 @@
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse
-from django.shortcuts import render,redirect
+from django.shortcuts import get_object_or_404,render,redirect
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from functools import wraps
@@ -29,6 +29,10 @@ def CustomerManagementMenu(request):
     return render(request, "psys/CustomerManagementMenu.html")
 
 def login(request):
+    # ログイン済ならメインメニューにリダイレクト
+    if request.method == "GET" and request.session.get("employee_no"):
+        return redirect("psys:main_menu")  # ログイン後に遷移するURL名に変更
+    
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
@@ -149,7 +153,7 @@ def CustomerRegist(request):
         form = CustomerRegistForm()
     context = {
         "form":form,
-        "title":"Regist",
+        "title":"登録",
         }
     return render(request,"psys/CustomerRegist.html",context)
 
@@ -186,12 +190,35 @@ def CustomerDeleteResult(request):
     # セッションにcustomerDeleteTokenがあれば削除、なければリダイレクト
     if not request.session.pop("customerDeleteToken", False):
         return redirect("psys:CustomerSearch")
-    return render(request,"psys/CustomerDeleteResult.html")
+    return render(request,"psys/CustomerResult.html",{"title":"削除"})
 
+# 更新処理
 @employee_auth_required
-def CustomerUpdate(request):
-    pass
-
+def CustomerUpdate(request,pk):
+    # オブジェクトを取得
+    customer = get_object_or_404(Customer,pk=pk)
+    # POST で更新
+    if request.method == 'POST':
+        form = CustomerRegistForm(request.POST,instance=customer)
+        if form.is_valid():
+            form.save()
+            # 更新しましたページをワンタイムにする
+            request.session['customerUpdateToken'] = True
+            return redirect('psys:CustomerUpdateResult')
+            
+    # GET でform表示
+    else:
+        form = CustomerRegistForm(instance=customer)
+        context = {
+            "form":form,
+            "title":"更新",
+        }
+    # print("form:", form)
+    return render(request,"psys/CustomerRegist.html",context)
+    
 @employee_auth_required
 def CustomerUpdateResult(request):
-    pass
+    # セッションにcustomerDeleteTokenがあれば削除、なければリダイレクト
+    if not request.session.pop("customerUpdateToken", False):
+        return redirect("psys:CustomerSearch")
+    return render(request,"psys/CustomerResult.html",{"title":"更新"})

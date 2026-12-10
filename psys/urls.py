@@ -14,7 +14,7 @@ urlpatterns = [
     path('CustomerRegistDone',views.CustomerRegistDone,name="CustomerRegistDone"),
     path('CustomerDelete',views.CustomerDelete,name='CustomerDelete'),
     path('CustomerDeleteResult',views.CustomerDeleteResult,name='CustomerDeleteResult'),
-    path('CustomerUpdate',views.CustomerUpdate,name='CustomerUpdate'),
-    path('CustomerUpdateResult',views.CustomerUpdateResult,name='CustomerUpdateResult'),
+    path('CustomerUpdate/<pk>/',views.CustomerUpdate,name='CustomerUpdate'),
+    path('CustomerUpdateResult/',views.CustomerUpdateResult,name='CustomerUpdateResult'),
 
 ]
