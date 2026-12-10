@@ -78,8 +78,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'psysdb3',
-        'USER': '6bteacher',
-        'PASSWORD':'kobetech',
+        'USER': '', # 自身のデータに修正
+        'PASSWORD':'',# 自身のデータに修正
         'HOST':'localhost',
         'PORT':'3306',
         'OPTIONS':{'init_command':"SET sql_mode='STRICT_TRANS_TABLES'"},
